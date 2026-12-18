@@ -4,7 +4,8 @@ pluginManagement {
             content {
                 includeGroupByRegex("com\\.android.*")
                 includeGroupByRegex("androidx.*")
-                includeGroupByRegex("com\\.google\\.android.*")
+                includeGroupByRegex("com\\.google\\..*")
+                excludeGroupByRegex("com\\.google\\.devtools\\.ksp.*") // KSP vem do Maven Central
             }
         }
         mavenCentral()
@@ -19,7 +20,8 @@ dependencyResolutionManagement {
             content {
                 includeGroupByRegex("com\\.android.*")
                 includeGroupByRegex("androidx.*")
-                includeGroupByRegex("com\\.google\\.android.*")
+                includeGroupByRegex("com\\.google\\..*")
+                excludeGroupByRegex("com\\.google\\.devtools\\.ksp.*") // KSP vem do Maven Central
             }
         }
         mavenCentral()
