@@ -2,7 +2,9 @@
 
 Contrato entre o app tefPoS e o ERP Varejo Forte v2. Segue o estilo da `/api/pdv/v1` (PDV Windows): nomes em
 português, valores como texto decimal (`"12.34"`), datas ISO 8601, `uuid` gerado no POS para tudo que grava.
-Será fechado na etapa 1, junto com a implementação no Varejo Forte.
+Será fechado na etapa 1, junto com a implementação no Varejo Forte. **A parte já implementada (ativação, configuração e
+ordens) está documentada em `v2/docs/POS-ANDROID.md` do repositório `varejoforte`, que vale sobre este rascunho.** Lá a
+pré-venda usa as mesmas rotas `/ordens` (tipo `prevenda`), em vez das rotas `/prevendas` abaixo.
 
 ## Autenticação
 

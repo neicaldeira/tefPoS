@@ -10,6 +10,10 @@ dá para avançar enquanto o credenciamento com a credenciadora real corre em pa
 
 ## 1. API no Varejo Forte (`/api/pos/v1`)
 
+**Andamento:** parte 1 (maquininhas, ativação, provedor `tefpos`, fila de cobranças, pré-venda com vários pagamentos e
+estorno) em PR no `varejoforte`; contrato em `v2/docs/POS-ANDROID.md` de lá. Faltam catálogo, venda no POS, cupom
+em blocos, tela de Integrações e push.
+
 No repositório `varejoforte` (v2), seguindo o padrão da `/api/pdv/v1`:
 
 - Cadastro do terminal POS no ERP (Configurações), chave de ativação em QR Code, bloqueio e troca de aparelho.
