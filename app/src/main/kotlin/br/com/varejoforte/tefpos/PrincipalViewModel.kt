@@ -15,6 +15,7 @@ import br.com.varejoforte.tefpos.api.Configuracao
 import br.com.varejoforte.tefpos.api.Credenciais
 import br.com.varejoforte.tefpos.api.Operador
 import br.com.varejoforte.tefpos.api.Ordem
+import br.com.varejoforte.tefpos.api.Pagamento
 import br.com.varejoforte.tefpos.api.PosApi
 import br.com.varejoforte.tefpos.api.QrAtivacao
 import br.com.varejoforte.tefpos.dados.NumeroSerie
@@ -33,7 +34,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-enum class Tela { ATIVACAO, INICIO, LOGIN }
+enum class Tela { ATIVACAO, INICIO, LOGIN, PREVENDA }
 
 data class Estado(
     val tela: Tela,
@@ -48,7 +49,14 @@ data class Estado(
     val avisoErro: Boolean = false,
     val apiSugerida: String = BuildConfig.API_PADRAO,
     val numeroSerie: String = "",
-)
+    /** Pré-venda aberta (travada nesta maquininha). */
+    val prevenda: Ordem? = null,
+    /** Partes já pagas na credenciadora que ainda não chegaram ao ERP (sem internet). */
+    val partesPendentes: List<Pagamento> = emptyList(),
+) {
+    val faltaPrevenda: Long
+        get() = prevenda?.let { (Centavos.daApi(it.falta) - partesPendentes.sumOf { p -> Centavos.daApi(p.valor) }).coerceAtLeast(0) } ?: 0
+}
 
 class PrincipalViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as TefPosApp
@@ -133,6 +141,7 @@ class PrincipalViewModel(application: Application) : AndroidViewModel(applicatio
         try {
             val entregas = app.outbox.reenviar()
             entregas.filterIsInstance<Entrega.Enviado>().forEach { tratarResposta(it) }
+            atualizarPrevenda()
             val fila = app.api.ordens()
             val recusados = app.outbox.pendentes().count { it.recusado }
             _estado.update { it.copy(ordens = fila.ordens, online = true, recusados = recusados) }
@@ -141,6 +150,14 @@ class PrincipalViewModel(application: Application) : AndroidViewModel(applicatio
             _estado.update { it.copy(online = !e.semConexao && it.online != false) }
             if (!e.semConexao) avisar(e.message, true)
         }
+    }
+
+    /** Pré-venda aberta: partes que estavam guardadas e já chegaram ao ERP saem da lista local. */
+    private suspend fun atualizarPrevenda() {
+        val pre = _estado.value.prevenda ?: return
+        val atual = app.api.ordem(pre.id)
+        val noErp = atual.pagamentos.mapNotNull { it.uuid }.toSet()
+        _estado.update { e -> e.copy(prevenda = atual, partesPendentes = e.partesPendentes.filterNot { it.uuid in noErp }) }
     }
 
     /** Resposta que chegou pela outbox: imprime o cupom da pré-venda fechada. */
@@ -221,6 +238,99 @@ class PrincipalViewModel(application: Application) : AndroidViewModel(applicatio
     fun descartarRecusados() = viewModelScope.launch {
         app.outbox.pendentes().filter { it.recusado }.forEach { app.outbox.descartar(it.id) }
         _estado.update { it.copy(recusados = 0) }
+    }
+
+    // ------------------------------------------------------------------ Pré-venda em partes (etapa 4)
+
+    fun abrirPrevenda(ordem: Ordem) {
+        _estado.update { it.copy(ocupado = "Abrindo a pré-venda...", aviso = null) }
+        viewModelScope.launch {
+            try {
+                val travada = app.cobranca.travar(ordem)
+                _estado.update { it.copy(tela = Tela.PREVENDA, prevenda = travada, partesPendentes = emptyList(), ocupado = null) }
+            } catch (e: ApiException) {
+                if (e.precisaAtivar) return@launch desativado(e)
+                avisar(e.message, true)
+                atualizar()
+            }
+        }
+    }
+
+    /** Uma parte: cartão e PIX vão à credenciadora; dinheiro entra direto (o que passar do que falta é troco). */
+    fun pagarParte(tipo: TipoPagamento?, centavos: Long, parcelas: Int) {
+        val e = _estado.value
+        val pre = e.prevenda ?: return
+        val falta = e.faltaPrevenda
+        if (centavos <= 0) return avisar("Informe o valor.", true)
+        if (tipo != null && centavos > falta) return avisar("No cartão e no PIX o valor vai até ${Centavos.formatar(falta)}.", true)
+        val ordem = pre.copy(falta = Centavos.paraApi(falta))
+        _estado.update { it.copy(ocupado = if (tipo == null) "Lançando dinheiro..." else "Cobrando ${Centavos.formatar(centavos)} na credenciadora...", aviso = null) }
+        viewModelScope.launch {
+            if (tipo == null) {
+                val entrega = app.cobranca.parteEmDinheiro(ordem, centavos)
+                val troco = (centavos - falta).coerceAtLeast(0)
+                registrarParte(entrega, if (troco > 0) "Troco: ${Centavos.formatar(troco)}." else "Dinheiro lançado.")
+                return@launch
+            }
+            when (val r = app.cobranca.pagarParte(ordem, tipo, centavos, parcelas)) {
+                is ResultadoCobranca.Pago -> {
+                    imprimirComprovante(r.pagamento)
+                    registrarParte(r.entrega, "Pagamento aprovado.")
+                }
+                is ResultadoCobranca.NaoPago -> avisar(r.motivo, true)
+                is ResultadoCobranca.Erro -> avisar(r.mensagem, true)
+            }
+        }
+    }
+
+    private fun registrarParte(entrega: Entrega, ok: String) {
+        when (entrega) {
+            is Entrega.Enviado -> {
+                val ordem = entrega.resposta as? Ordem
+                _estado.update { it.copy(prevenda = ordem ?: it.prevenda, ocupado = null, aviso = ok, avisoErro = false) }
+            }
+            is Entrega.Pendente -> {
+                val p = PosApi.json.decodeFromString(Pagamento.serializer(), entrega.envio.corpo)
+                _estado.update { it.copy(partesPendentes = it.partesPendentes + p, ocupado = null, aviso = "$ok Sem internet: a parte vai ao ERP quando a conexão voltar.", avisoErro = false) }
+            }
+            is Entrega.Recusado -> avisar("O ERP recusou a parte: ${entrega.erro.message}", true)
+        }
+    }
+
+    /** Fecha a pré-venda: o ERP finaliza a venda, emite a NFC-e quando a loja emite, e o cupom sai na hora. */
+    fun concluirPrevenda() {
+        val e = _estado.value
+        val pre = e.prevenda ?: return
+        if (e.faltaPrevenda > 0) return avisar("Ainda falta ${Centavos.formatar(e.faltaPrevenda)}.", true)
+        _estado.update { it.copy(ocupado = "Fechando a venda no ERP...", aviso = null) }
+        viewModelScope.launch {
+            when (val entrega = app.cobranca.concluirPrevenda(pre)) {
+                is Entrega.Enviado -> {
+                    val r = entrega.resposta as ConcluirResposta
+                    if (r.impressao.isNotEmpty()) app.impressora.imprimir(Cupom.daApi(r.impressao))
+                    val nfce = r.venda?.nfce
+                    val texto = when {
+                        nfce?.status == "authorized" -> "Venda fechada. NFC-e ${nfce.numero ?: ""} autorizada."
+                        nfce != null -> "Venda fechada. NFC-e: ${nfce.mensagem ?: nfce.status}."
+                        else -> "Venda fechada."
+                    }
+                    _estado.update { it.copy(tela = Tela.INICIO, prevenda = null, partesPendentes = emptyList(), ocupado = null, aviso = texto, avisoErro = false) }
+                }
+                is Entrega.Pendente -> _estado.update {
+                    it.copy(tela = Tela.INICIO, prevenda = null, partesPendentes = emptyList(), ocupado = null, avisoErro = false,
+                        aviso = "Pago. Sem internet agora: a venda fecha no ERP e o cupom sai quando a conexão voltar.")
+                }
+                is Entrega.Recusado -> avisar("O ERP não fechou a venda: ${entrega.erro.message}", true)
+            }
+            atualizar()
+        }
+    }
+
+    /** Sai da pré-venda sem fechar: ela volta para a fila com as partes já pagas (outra maquininha pode terminar). */
+    fun sairPrevenda() {
+        val pre = _estado.value.prevenda
+        _estado.update { it.copy(tela = Tela.INICIO, prevenda = null, partesPendentes = emptyList(), aviso = null) }
+        if (pre != null && _estado.value.pendentes == 0) liberar(pre) else atualizarAgora()
     }
 
     // ------------------------------------------------------------------ Operador (venda no catálogo, etapa 5)

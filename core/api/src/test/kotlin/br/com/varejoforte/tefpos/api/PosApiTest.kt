@@ -35,12 +35,13 @@ class PosApiTest {
 
     @Test fun `chamadas levam token e numero de serie e erros viram ApiException`() = runTest {
         val api = PosApi({ Credenciais(base, "tok123", "SN-1") })
-        servidor.enqueue(MockResponse().setBody("""{"ordens":[{"id":5,"tipo":"cobranca","status":"waiting","valor":"10.00","falta":"10.00","forma":"credito","parcelas":2}],"proxima_consulta_segundos":30}"""))
+        servidor.enqueue(MockResponse().setBody("""{"ordens":[{"id":5,"tipo":"cobranca","status":"waiting","valor":"10.00","falta":"10.00","forma":"credito","parcelas":2,"venda":{"id":3,"carrinho":2,"cliente":null}}],"proxima_consulta_segundos":30}"""))
         servidor.enqueue(MockResponse().setResponseCode(409).setBody("""{"codigo":"ordem_em_uso","mensagem":"Outra maquininha já pegou."}"""))
         servidor.enqueue(MockResponse().setResponseCode(401).setBody("""{"codigo":"token_invalido","mensagem":"Token inválido."}"""))
 
         val fila = api.ordens()
         assertEquals("10.00", fila.ordens.single().falta)
+        assertEquals(2L, fila.ordens.single().venda?.carrinho) // o ERP manda o carrinho como número
         val req = servidor.takeRequest()
         assertEquals("Bearer tok123", req.getHeader("Authorization"))
         assertEquals("SN-1", req.getHeader("X-POS-Serial"))

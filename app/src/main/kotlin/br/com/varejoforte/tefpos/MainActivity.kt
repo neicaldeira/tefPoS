@@ -11,6 +11,7 @@ import br.com.varejoforte.tefpos.ui.DialogoCupom
 import br.com.varejoforte.tefpos.ui.TelaAtivacao
 import br.com.varejoforte.tefpos.ui.TelaInicio
 import br.com.varejoforte.tefpos.ui.TelaLogin
+import br.com.varejoforte.tefpos.ui.TelaPrevenda
 import br.com.varejoforte.tefpos.ui.TemaTefPos
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -35,11 +36,16 @@ class MainActivity : ComponentActivity() {
                         onCobrar = { vm.cobrar(it) },
                         onEstornar = vm::estornar,
                         onLiberar = { vm.liberar(it) },
+                        onAbrirPrevenda = vm::abrirPrevenda,
                         onAtualizar = { vm.atualizarAgora() },
                         onEntrar = vm::abrirLogin,
                         onSair = { vm.sair() },
                         onDescartarRecusados = { vm.descartarRecusados() },
                     )
+                    Tela.PREVENDA -> {
+                        BackHandler { vm.sairPrevenda() }
+                        TelaPrevenda(estado, onPagar = vm::pagarParte, onConcluir = vm::concluirPrevenda, onSair = vm::sairPrevenda)
+                    }
                     Tela.LOGIN -> {
                         BackHandler { vm.voltarInicio() }
                         TelaLogin(estado, onEntrar = vm::entrar, onVoltar = vm::voltarInicio)

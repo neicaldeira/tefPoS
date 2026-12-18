@@ -80,7 +80,7 @@ data class PagamentoOrdem(
 )
 
 @Serializable
-data class VendaResumo(val id: Long, val carrinho: String? = null, val cliente: String? = null)
+data class VendaResumo(val id: Long, val carrinho: Long? = null, val cliente: String? = null)
 
 @Serializable
 data class Ordem(
