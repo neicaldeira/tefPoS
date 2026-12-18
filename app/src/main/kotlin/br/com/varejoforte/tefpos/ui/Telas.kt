@@ -103,7 +103,7 @@ fun TelaInicio(
     // Lupa: filtra as pré-vendas pelo carrinho, cliente ou número (cobranças e estornos aparecem sempre).
     val termo = busca.trim().lowercase()
     val visiveis = if (termo.isEmpty()) estado.ordens else estado.ordens.filter { o ->
-        o.tipo != "prevenda" || listOfNotNull(o.venda?.carrinho, o.venda?.cliente, o.identificador, o.descricao).any { it.lowercase().contains(termo) }
+        o.tipo != "prevenda" || listOfNotNull(o.venda?.carrinho?.toString(), o.venda?.cliente, o.identificador, o.descricao).any { it.lowercase().contains(termo) }
     }
     Column(Modifier.fillMaxSize().background(Cores.fundo)) {
         Barra("tefPoS", listOfNotNull(c?.loja?.nome, c?.terminal?.nome).joinToString(" · ").ifEmpty { null }) {
