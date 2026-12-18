@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema da janela; as telas usam o tema Compose (ui/Tema.kt). -->
+    <style name="Theme.TefPos" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#00759C</item>
+        <item name="android:windowBackground">@color/fundo</item>
+    </style>
+</resources>
