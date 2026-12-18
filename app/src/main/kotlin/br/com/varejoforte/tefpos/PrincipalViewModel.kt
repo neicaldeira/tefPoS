@@ -111,7 +111,7 @@ class PrincipalViewModel(application: Application) : AndroidViewModel(applicatio
 
     /** Leitura do QR: preenche e já ativa. */
     fun qrLido(texto: String) {
-        val qr = QrAtivacao.ler(texto) ?: return avisar("Este QR Code não é de ativação do tefPoS.", true)
+        val qr = QrAtivacao.ler(texto) ?: return avisar("Este QR Code não é de ativação do VF Smart.", true)
         ativar(qr.api ?: _estado.value.apiSugerida, qr.chave)
     }
 

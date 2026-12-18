@@ -1,7 +1,7 @@
-# tefPoS
+# VF Smart
 
-App Android próprio para maquininhas **Smart POS** (Getnet, Stone, PagBank, Cielo, Rede...), ligado à API do
-**ERP Varejo Forte**. Substitui o uso de apps de terceiros (Smart TEF, PinPDV) na loja.
+**VF Smart** (nome de trabalho: tefPoS) é o app Android próprio para maquininhas **Smart POS** (Getnet, Stone, PagBank, Cielo, Rede...), ligado à API do
+**ERP Varejo Forte**. Desenvolvido por [varejoforte.com.br](https://varejoforte.com.br), CNPJ 42.282.859/0001-89. Substitui o uso de apps de terceiros (Smart TEF, PinPDV) na loja.
 
 O app faz três coisas:
 

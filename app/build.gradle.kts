@@ -11,13 +11,16 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "br.com.varejoforte.tefpos"
+        // VF Smart (antes tefPoS), de varejoforte.com.br, CNPJ 42.282.859/0001-89 (Nei, 2026-12-18).
+        applicationId = "br.com.varejoforte.vfsmart"
         // Smart POS antigos ainda rodam Android 5.1/7; confirmar por modelo na etapa 6.
         minSdk = 22
         targetSdk = 34 // 35 obriga edge-to-edge; as maquininhas rodam Android bem mais antigo
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         // Endereço sugerido na ativação (o QR do ERP traz o certo).
+        buildConfigField("String", "DESENVOLVEDOR", "\"varejoforte.com.br\"")
+        buildConfigField("String", "CNPJ_DESENVOLVEDOR", "\"42282859000189\"")
         buildConfigField("String", "API_PADRAO", "\"https://erp.varejoforte.com.br/api/pos/v1\"")
     }
 
@@ -31,6 +34,9 @@ android {
             buildConfigField("String", "CREDENCIADORA", "\"simulador\"")
         }
     }
+
+    // APK com o nome do app: VF-Smart-simulador-0.2.0.apk
+    base.archivesName.set("VF-Smart")
 
     buildTypes {
         release {

@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
 
     private fun lerQr() {
         leitor.launch(
-            ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt("Aponte para o QR Code em Integrações → tefPoS")
+            ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt("Aponte para o QR Code em Integrações → VF Smart")
                 .setBeepEnabled(false).setOrientationLocked(true),
         )
     }

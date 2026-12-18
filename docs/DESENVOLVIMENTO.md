@@ -18,7 +18,7 @@ O `app` só entra no build quando há SDK (`ANDROID_HOME` ou `local.properties`)
 - Android Studio: abrir a pasta, escolher a variante `simuladorDebug` e rodar.
 - Linha de comando: `./gradlew :app:assembleSimuladorDebug` → `app/build/outputs/apk/simulador/debug/`.
 - GitHub Actions (`.github/workflows/android.yml`): todo PR roda os testes e gera o APK do simulador como artefato
-  (`tefpos-simulador-debug`), para instalar num celular comum sem montar o ambiente.
+  (`vf-smart-simulador-debug`), para instalar num celular comum sem montar o ambiente.
 
 ## Credenciadora simulada
 
