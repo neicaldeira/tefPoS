@@ -25,6 +25,10 @@ Demais rotas: `Authorization: Bearer <token>`. Terminal bloqueado → 403 e o ap
 | `POST /ordens/{id}/rejeitar` | Negada ou erro: `{uuid, motivo, codigo_credenciadora}`. |
 | `POST /ordens/{id}/liberar` | Operador desistiu antes de cobrar: volta para a fila. |
 
+Do Smart TEF: se o POS chamou `processar` e depois `liberar`, o PDV web fica sabendo na hora (hoje o ERP deduz isso
+pela volta de `PROC_PAG` para `PDT`). Se chegar `concluir` de uma cobrança já encerrada no ERP (cancelada à força ou
+sem resposta), o ERP cria uma ordem de `estorno` para o mesmo terminal.
+
 Estado no ERP: `tef_charges.status` (`waiting` → `approved` / `denied` / `cancelled` / `error`), estorno em
 `refund_status`. Repetir `concluir` com o mesmo `uuid` devolve o mesmo resultado.
 
@@ -34,12 +38,12 @@ Push (FCM): `{evento: "ordem_nova" | "ordem_cancelada" | "configuracao", id}`. S
 
 | Rota | Descrição |
 | --- | --- |
-| `GET /prevendas?busca=` | Pré-vendas abertas da loja (número, cliente, endereço, total, já pago, falta). |
+| `GET /prevendas?busca=` | Pré-vendas abertas: as dirigidas a este terminal e as da loja inteira (como a PinPDV). Com `busca`, procura por número do carrinho, número da venda ou nome do cliente (como a Lupa do Smart TEF). Traz número, cliente, endereço, total, já pago e falta. |
 | `GET /prevendas/{id}` | Itens, pagamentos já feitos e o que falta. |
 | `POST /prevendas/{id}/reservar` | Trava a pré-venda para este terminal enquanto o cliente paga (expira em 15 min). |
-| `POST /prevendas/{id}/pagamentos` | Uma parte paga: `{uuid, forma, valor, troco, nsu, bandeira, autorizacao, parcelas}`. Guardada a cada parte, para não perder o que já foi pago se o app cair. |
+| `POST /prevendas/{id}/pagamentos` | Uma parte paga: `{uuid, forma, valor, troco, nsu, bandeira, autorizacao, parcelas}`. Guardada a cada parte em `tef_charges.transactions`, para não perder o que já foi pago se o app cair. Sem limite de partes e sem depender de liberação (falha da PinPDV e do Smart TEF). Dinheiro também entra como parte. |
 | `POST /prevendas/{id}/fechar` | `{uuid, cpf_cnpj_nota, nome_nota}` → o ERP confere a soma, finaliza a venda e emite a NFC-e (se a loja usa o fluxo digital). Resposta igual à de `POST /vendas`. |
-| `POST /prevendas/{id}/liberar` | Desistiu: tira a reserva (pagamentos aprovados ficam e podem ser estornados). |
+| `POST /prevendas/{id}/liberar` | Desistiu: tira a reserva. Se já houve parte paga, a venda volta ao carrinho do PDV com o que foi pago e o que falta (regra atual do `TefBase::closePresaleGroup`). |
 
 ## Catálogo e venda no POS
 

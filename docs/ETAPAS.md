@@ -6,7 +6,7 @@ dá para avançar enquanto o credenciamento com a credenciadora real corre em pa
 ## 0. Planejamento (este documento)
 
 - Repositório, arquitetura e rascunho do contrato da API.
-- **Decisões pendentes:** primeira credenciadora e modelo de maquininha para teste (ver final).
+- Comparativo PinPDV × Smart TEF ([COMPARATIVO.md](COMPARATIVO.md)) e credenciadoras ([CREDENCIADORAS.md](CREDENCIADORAS.md)).
 
 ## 1. API no Varejo Forte (`/api/pos/v1`)
 
@@ -14,7 +14,8 @@ No repositório `varejoforte` (v2), seguindo o padrão da `/api/pdv/v1`:
 
 - Cadastro do terminal POS no ERP (Configurações), chave de ativação em QR Code, bloqueio e troca de aparelho.
 - `TefPosService` implementando `TefProvider` (chave `tefpos`): o PDV web e a tela de pré-venda passam a mandar
-  cobranças para o nosso POS. Integrações → tefPoS na loja (ligar TEF, pré-venda, catálogo).
+  cobranças para o nosso POS. Integrações → tefPoS na loja (ligar TEF, pré-venda, catálogo). Lista do que muda no ERP
+  em [COMPARATIVO.md](COMPARATIVO.md#impacto-no-varejo-forte-mínimo).
 - Fila de ordens (cobrança, estorno, impressão) com processar/concluir/rejeitar/liberar e idempotência.
 - Carga do catálogo: seções, produtos com preço da loja e URL da foto (miniatura), formas de pagamento.
 - `POST /vendas` do POS: o ERP finaliza (estoque, financeiro), numera e emite a NFC-e e devolve os dados para impressão.
@@ -42,7 +43,8 @@ No repositório `varejoforte` (v2), seguindo o padrão da `/api/pdv/v1`:
 
 ## 4. Pré-venda com vários pagamentos (delivery)
 
-- Lista de pré-vendas abertas da loja; busca por número do pedido ou nome do cliente.
+- Pré-venda dirigida a um POS ou para todos da loja (como a PinPDV), e busca por número do pedido ou nome do
+  cliente (como a Lupa do Smart TEF).
 - Pagamento em partes: vários cartões, PIX, dinheiro (com troco); mostra o que falta.
 - Fechamento: envia a venda à API, que confere os valores, finaliza e emite a NFC-e quando for o caso; o POS imprime.
 - Se a internet cair depois de pago: fica na outbox e fecha quando voltar.
@@ -57,7 +59,9 @@ No repositório `varejoforte` (v2), seguindo o padrão da `/api/pdv/v1`:
 
 **Entrega:** venda completa no POS com NFC-e autorizada e impressa.
 
-## 6. Primeira credenciadora real
+## 6. Credenciadoras reais
+
+Ordem e maquininhas em [CREDENCIADORAS.md](CREDENCIADORAS.md): Stone, Rede, Cielo, Getnet, Sipag e InfinitePay (no celular).
 
 - Credenciamento como parceiro, maquininha de desenvolvimento, documentação do SDK/deeplink.
 - Adaptador `AcquirerGateway` + `PrinterGateway` da credenciadora.
@@ -71,8 +75,9 @@ No repositório `varejoforte` (v2), seguindo o padrão da `/api/pdv/v1`:
 - Próximas credenciadoras (só muda o adaptador).
 - Desligar o Smart TEF/PinPDV das lojas migradas.
 
-## Decisões pendentes
+## Decisões tomadas (Nei, 2026-12-18)
 
-1. **Primeira credenciadora:** a que a base de clientes mais usa. Ela define o adaptador e o credenciamento.
-2. **Maquininha de teste:** modelo e Android da máquina que vamos usar no desenvolvimento.
-3. **PIX:** pela credenciadora (QR na tela dela) ou pela Hubdex (já integrada no ERP)? Dá para ter os dois por loja.
+- Credenciadoras prioritárias: Rede, Stone, Cielo, Sipag, Getnet; InfinitePay se der (só pelo celular).
+- Maquininhas de teste: L400, DX8000, P2, P2 A11.
+- PIX pela credenciadora, com a Hubdex como opção da loja.
+- Reaproveitar ao máximo as integrações PinPDV e Smart TEF do ERP, levando o melhor de cada e corrigindo as falhas.

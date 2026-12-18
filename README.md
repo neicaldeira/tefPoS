@@ -20,6 +20,8 @@ O app faz três coisas:
 | [docs/ETAPAS.md](docs/ETAPAS.md) | Etapas do projeto, em ordem, com o que entrega cada uma |
 | [docs/ARQUITETURA.md](docs/ARQUITETURA.md) | Como o app é montado e como conversa com o ERP |
 | [docs/API-POS-V1.md](docs/API-POS-V1.md) | Rascunho do contrato da API `/api/pos/v1` no Varejo Forte |
+| [docs/COMPARATIVO.md](docs/COMPARATIVO.md) | PinPDV × Smart TEF: o melhor de cada, as falhas e o impacto no ERP |
+| [docs/CREDENCIADORAS.md](docs/CREDENCIADORAS.md) | Credenciadoras, maquininhas de teste e ordem de integração |
 
 ## Situação
 
