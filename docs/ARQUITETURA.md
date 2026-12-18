@@ -40,6 +40,11 @@ e emite é o ERP** (o POS precisa de internet para fechar venda com nota). Isso 
 - **Kotlin + Jetpack Compose**, MVVM, Coroutines/Flow, Hilt, Retrofit/OkHttp, Room, WorkManager, FCM, ML Kit (QR).
 - `minSdk` 22 a 25 (vários Smart POS ainda rodam Android 7); confirmar por modelo na etapa 6.
 
+### Visual
+
+As telas seguem o visual do **PDV online** (Varejo Forte v2) e do **PDV Windows**: mesmas cores, tipografia e
+disposição de carrinho, total e pagamentos, adaptadas à tela pequena da maquininha (decisão do Nei, 2026-12-18).
+
 ### Módulos
 
 | Módulo | Conteúdo |
