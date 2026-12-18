@@ -1,8 +1,2 @@
-// O plugin Android (AGP) fica só no :app, para os módulos Kotlin compilarem sem o repositório do Google.
-plugins {
-    alias(libs.plugins.kotlin.android) apply false
-    alias(libs.plugins.kotlin.jvm) apply false
-    alias(libs.plugins.kotlin.serialization) apply false
-    alias(libs.plugins.kotlin.compose) apply false
-    alias(libs.plugins.ksp) apply false
-}
+// Sem plugins na raiz: o :app carrega o AGP e o Kotlin juntos (o plugin Kotlin precisa enxergar o AGP), e os módulos
+// Kotlin puros compilam sem o repositório do Google. Cada módulo declara os plugins com a versão do catálogo.
