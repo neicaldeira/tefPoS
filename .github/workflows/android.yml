@@ -32,6 +32,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: tefpos-simulador-debug
+          name: vf-smart-simulador-debug
           path: app/build/outputs/apk/simulador/debug/*.apk
           if-no-files-found: error

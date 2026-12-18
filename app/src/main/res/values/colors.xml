@@ -2,4 +2,5 @@
 <resources>
     <color name="fundo">#F3F5F7</color>
     <color name="destaque">#0099CC</color>
+    <color name="icone_fundo">#0E243C</color>
 </resources>

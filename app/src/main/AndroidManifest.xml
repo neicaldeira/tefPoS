@@ -18,6 +18,10 @@
         android:supportsRtl="false"
         android:theme="@style/Theme.TefPos">
 
+        <!-- Quem publica o app (aparece em Sobre e nas lojas das credenciadoras). -->
+        <meta-data android:name="br.com.varejoforte.DESENVOLVEDOR" android:value="@string/desenvolvedor" />
+        <meta-data android:name="br.com.varejoforte.CNPJ" android:value="@string/cnpj_desenvolvedor" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

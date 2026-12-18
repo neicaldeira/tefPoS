@@ -59,10 +59,10 @@ fun TelaAtivacao(estado: Estado, onLerQr: () -> Unit, onAtivar: (String, String)
     var api by rememberSaveable { mutableStateOf(estado.apiSugerida) }
     var chave by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().background(Cores.fundo)) {
-        Barra("tefPoS", "Ativação da maquininha")
+        Barra("VF Smart", "Ativação da maquininha")
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Cartao(titulo = "Como ativar") {
-                Text("No ERP, abra Integrações → tefPoS, cadastre a maquininha e toque em Chave. Leia o QR Code com a câmera ou digite a chave.")
+                Text("No ERP, abra Integrações → VF Smart, cadastre a maquininha e toque em Chave. Leia o QR Code com a câmera ou digite a chave.")
                 Text("Credenciadora: ${BuildConfig.CREDENCIADORA} · app ${BuildConfig.VERSION_NAME}", color = Cores.sutil, fontSize = 13.sp)
                 Text("Nº de série: ${estado.numeroSerie}", color = Cores.sutil, fontSize = 13.sp)
             }
@@ -80,6 +80,11 @@ fun TelaAtivacao(estado: Estado, onLerQr: () -> Unit, onAtivar: (String, String)
                 BotaoPrincipal("Ativar", { onAtivar(api, chave) }, habilitado = estado.ocupado == null && chave.isNotBlank())
             }
             AvisoEOcupado(estado)
+            Text(
+                "VF Smart · ${BuildConfig.DESENVOLVEDOR} · CNPJ 42.282.859/0001-89",
+                color = Cores.sutil, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
         }
     }
 }
@@ -106,7 +111,7 @@ fun TelaInicio(
         o.tipo != "prevenda" || listOfNotNull(o.venda?.carrinho?.toString(), o.venda?.cliente, o.identificador, o.descricao).any { it.lowercase().contains(termo) }
     }
     Column(Modifier.fillMaxSize().background(Cores.fundo)) {
-        Barra("tefPoS", listOfNotNull(c?.loja?.nome, c?.terminal?.nome).joinToString(" · ").ifEmpty { null }) {
+        Barra("VF Smart", listOfNotNull(c?.loja?.nome, c?.terminal?.nome).joinToString(" · ").ifEmpty { null }) {
             when (estado.online) {
                 true -> Pilula("on-line", Color.White)
                 false -> Pilula("sem conexão", Color(0xFFFFE0B2))
@@ -153,7 +158,7 @@ fun TelaInicio(
             item {
                 Cartao(titulo = "Venda no POS") {
                     if (c?.recursos?.catalogo != true) {
-                        Text("A venda pelo catálogo está desligada nesta loja (Integrações → tefPoS).", color = Cores.sutil, fontSize = 13.sp)
+                        Text("A venda pelo catálogo está desligada nesta loja (Integrações → VF Smart).", color = Cores.sutil, fontSize = 13.sp)
                     } else if (estado.operador == null) {
                         Text("Entre com o usuário do PDV online. As vendas vão para o seu turno no caixa 0.", fontSize = 14.sp)
                         BotaoPrincipal("Entrar", onEntrar, habilitado = estado.ocupado == null)

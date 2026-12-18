@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">tefPoS</string>
+    <string name="app_name">VF Smart</string>
+    <string name="desenvolvedor">varejoforte.com.br</string>
+    <string name="cnpj_desenvolvedor">42.282.859/0001-89</string>
 </resources>
