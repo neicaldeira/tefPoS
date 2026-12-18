@@ -92,12 +92,19 @@ fun TelaInicio(
     onCobrar: (Ordem) -> Unit,
     onEstornar: (Ordem) -> Unit,
     onLiberar: (Ordem) -> Unit,
+    onAbrirPrevenda: (Ordem) -> Unit,
     onAtualizar: () -> Unit,
     onEntrar: () -> Unit,
     onSair: () -> Unit,
     onDescartarRecusados: () -> Unit,
 ) {
     val c = estado.configuracao
+    var busca by rememberSaveable { mutableStateOf("") }
+    // Lupa: filtra as pré-vendas pelo carrinho, cliente ou número (cobranças e estornos aparecem sempre).
+    val termo = busca.trim().lowercase()
+    val visiveis = if (termo.isEmpty()) estado.ordens else estado.ordens.filter { o ->
+        o.tipo != "prevenda" || listOfNotNull(o.venda?.carrinho, o.venda?.cliente, o.identificador, o.descricao).any { it.lowercase().contains(termo) }
+    }
     Column(Modifier.fillMaxSize().background(Cores.fundo)) {
         Barra("tefPoS", listOfNotNull(c?.loja?.nome, c?.terminal?.nome).joinToString(" · ").ifEmpty { null }) {
             when (estado.online) {
@@ -126,6 +133,14 @@ fun TelaInicio(
                     TextButton(onClick = onAtualizar) { Text("Atualizar") }
                 }
             }
+            if (estado.ordens.count { it.tipo == "prevenda" } > 3) {
+                item {
+                    OutlinedTextField(
+                        busca, { busca = it }, label = { Text("Buscar pré-venda (carrinho ou cliente)") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
             if (estado.ordens.isEmpty()) {
                 item {
                     Cartao {
@@ -134,7 +149,7 @@ fun TelaInicio(
                     }
                 }
             }
-            items(estado.ordens, key = { it.id }) { o -> CartaoOrdem(o, estado.ocupado == null, onCobrar, onEstornar, onLiberar) }
+            items(visiveis, key = { it.id }) { o -> CartaoOrdem(o, estado.ocupado == null, onCobrar, onEstornar, onLiberar, onAbrirPrevenda) }
             item {
                 Cartao(titulo = "Venda no POS") {
                     if (c?.recursos?.catalogo != true) {
@@ -155,7 +170,7 @@ fun TelaInicio(
 }
 
 @Composable
-private fun CartaoOrdem(o: Ordem, livre: Boolean, onCobrar: (Ordem) -> Unit, onEstornar: (Ordem) -> Unit, onLiberar: (Ordem) -> Unit) {
+private fun CartaoOrdem(o: Ordem, livre: Boolean, onCobrar: (Ordem) -> Unit, onEstornar: (Ordem) -> Unit, onLiberar: (Ordem) -> Unit, onAbrirPrevenda: (Ordem) -> Unit) {
     val (rotulo, cor) = when (o.tipo) {
         "estorno" -> "ESTORNO" to Cores.vermelho
         "prevenda" -> "PRÉ-VENDA" to Cores.pix
@@ -178,7 +193,7 @@ private fun CartaoOrdem(o: Ordem, livre: Boolean, onCobrar: (Ordem) -> Unit, onE
         }
         when (o.tipo) {
             "estorno" -> BotaoPrincipal("Estornar", { onEstornar(o) }, cor = Cores.vermelho, habilitado = livre)
-            "prevenda" -> Text("Pagamento em partes na próxima etapa (4).", color = Cores.sutil, fontSize = 13.sp)
+            "prevenda" -> BotaoPrincipal(if (o.travadaPorMim) "Continuar" else "Receber", { onAbrirPrevenda(o) }, cor = Cores.pix, habilitado = livre)
             else -> {
                 BotaoPrincipal("Cobrar", { onCobrar(o) }, habilitado = livre)
                 if (o.travadaPorMim) BotaoSecundario("Desistir", { onLiberar(o) })

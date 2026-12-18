@@ -53,3 +53,19 @@ O cupom sai numa janela na tela, em 32 colunas, como sairia no papel.
 
 - Push (FCM): depende do envio no ERP; por enquanto a fila consulta a cada 30 s.
 - Envio de logs de erro ao ERP e modo quiosque.
+
+## Teste contra o ERP de verdade
+
+`core:domain` tem o `ErpLocalTest`, que faz o caminho do app sem a tela contra um Varejo Forte rodando (ativação,
+cobrança do PDV web, pré-venda com crédito e dinheiro com troco, login do operador e venda no POS). Ele só roda com as
+variáveis `TEFPOS_E2E_*` descritas no próprio arquivo; sem elas, é pulado.
+
+## Pré-venda no app (etapa 4)
+
+- **Receber** trava a pré-venda nesta maquininha. O topo mostra o que falta; cada parte (crédito com parcelas,
+  débito, PIX ou dinheiro) é gravada no ERP na hora.
+- Dinheiro acima do que falta vira troco. Cartão e PIX vão até o que falta.
+- **Fechar venda** aparece quando não falta nada: o ERP finaliza, emite a NFC-e quando a loja emite e o cupom sai.
+- **Deixar para depois** devolve a pré-venda à fila com o que já foi pago; outra maquininha pode terminar.
+- Sem internet, a parte paga fica marcada "aguardando envio" e vai sozinha quando a conexão voltar.
+- Com mais de 3 pré-vendas na fila, aparece a busca por carrinho ou cliente (como a Lupa do Smart TEF).

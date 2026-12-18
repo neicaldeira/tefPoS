@@ -33,7 +33,8 @@ class PosApi(
     private val http: OkHttpClient = padrao(),
 ) {
     companion object {
-        val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
+        // isLenient: aceita número onde o modelo espera texto e vice-versa (ex.: carrinho); coerceInputValues: null vira o padrão.
+        val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true; isLenient = true; coerceInputValues = true }
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
         fun padrao(): OkHttpClient = OkHttpClient.Builder()
@@ -70,6 +71,7 @@ class PosApi(
                 try {
                     json.decodeFromString(s, texto)
                 } catch (e: Exception) {
+                    System.err.println("tefPoS: resposta inesperada de ${req.url.encodedPath}: ${e.message}")
                     // Pode ter gravado no ERP e a resposta se perdeu: trata como sem conexão (reenviar com o mesmo uuid é seguro).
                     throw ApiException(0, "resposta_invalida", "Resposta inesperada do servidor.")
                 }
