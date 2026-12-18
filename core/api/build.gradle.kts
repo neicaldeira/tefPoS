@@ -13,7 +13,7 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 dependencies {
     api(libs.serialization.json)
     api(libs.coroutines.core)
-    implementation(libs.okhttp)
+    api(libs.okhttp) // PosApi recebe um OkHttpClient
     testImplementation(libs.kotlin.test)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.coroutines.test)
